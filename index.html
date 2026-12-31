@@ -78,6 +78,9 @@ svg .sm{font-size:16px;font-family:"Atkinson Hyperlegible",Verdana,sans-serif}sv
 .row{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;margin:0 0 8px}.row .seg{margin:0;gap:6px;flex-wrap:nowrap}.row .seg button{min-height:46px;min-width:0;padding:2px 4px;font-size:.98rem;line-height:1.15}
 .cmp{width:100%;border-collapse:collapse;background:#fff;margin:0 0 14px;font-size:1rem;line-height:1.35}.cmp th,.cmp td{border:1.5px solid var(--line);padding:8px;text-align:left;vertical-align:top}.cmp thead th{background:var(--ink);color:#fff}
 .dots.d7{grid-template-columns:repeat(7,1fr)}
+.eq{padding:0 0 8px;overflow:hidden}.eq .nm{display:block;background:var(--ink);color:#fff;font:700 1.05rem/1.3 "Atkinson Hyperlegible",Verdana,sans-serif;padding:7px 8px;margin-bottom:7px}.eq .wd{display:block;font:1rem/1.35 "Atkinson Hyperlegible",Verdana,sans-serif;padding:2px 10px 0}
+.sym{list-style:none;margin:0 0 16px;padding:0;background:#fff;border:2px solid var(--line);border-radius:10px}.sym li{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;padding:5px 12px}.sym li+li{border-top:1px solid var(--grid)}.sym .m{font-size:1.3rem}
+svg .xs{font-size:13px;font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
 </style>
 </head>
 <body>
@@ -116,6 +119,8 @@ const FB='<div class="fb" id="fb" role="status"></div>',FIND='<h2>Things to disc
 const wipe=L=>$('#wipe').onclick=()=>{L.forEach(x=>delete found[x[0]]);try{localStorage.setItem(KEY,JSON.stringify(found))}catch(e){}list(L)};
 const press=(id,on)=>$(id).setAttribute('aria-pressed',!!on);
 
+const sb=(a,b)=>`<i>${a}</i>${b?`<sub>${b}</sub>`:''}`,card=(n,f,w='',z=1.35)=>`<div class="eq m" style="font-size:${z}rem"><b class="nm">${n}</b>${f}<span class="wd">${w}</span></div>`;
+const sym=L=>`<h2>What the symbols mean</h2><ul class="sym">${L.map(([s,n,c])=>`<li><span class="m" style="color:${c||'inherit'}">${s}</span><span>${n}</span></li>`).join('')}</ul>`;
 const COL={T:'#1c9a50',g:'#2f55e0',e:'#d6336c',F:'#7a45c9',f:'#e07b00'},CP='#0a7a3c',CN='#c81e1e',CZ='#5b3fc4';
 const tsp=(a,b='')=>`<tspan class="it">${a}</tspan>${b?`<tspan dy="5" font-size="14">${b}</tspan>`:''}`;
 function arrow(x,y,ux,uy,L,c,w=6){const X=x+ux*L,Y=y+uy*L,h=Math.min(16,L*.6),px=-uy,py=ux;return `<path d="M${x} ${y}L${X-ux*h*.8} ${Y-uy*h*.8}" stroke="${c}" stroke-width="${w}"/><path d="M${X} ${Y}L${X-ux*h+px*h*.55} ${Y-uy*h+py*h*.55}L${X-ux*h-px*h*.55} ${Y-uy*h-py*h*.55}Z" fill="${c}"/>`}
@@ -127,7 +132,7 @@ const sky=(c='#e4f1fb',g='#cfd9e6',y=236)=>`<rect width="400" height="300" fill=
 
 const rect=(x,y,w,h,c,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${c}" ${o}/>`;
 const coil=(x0,y0,x1,y1,n=8,r=9,c='#d6336c')=>{const L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L;let z=`M${x0} ${y0}`;for(let i=0;i<n*2;i++){const q=L*(i+.5)/(n*2),k=i%2?r:-r;z+=`L${x0+ux*q-uy*k} ${y0+uy*q+ux*k}`}return `<path d="${z}L${x1} ${y1}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`};
-const ubar=(v,y,name)=>{const w=lim(v,-1,1)*150;return rect(42,y,316,28,'#fff',`rx="8" ${PEN}`)+rect(w<0?200+w:200,y+4,Math.abs(w),20,w<0?CN:CP)+`<path d="M200 ${y-5}V${y+33}" stroke="#14213d" stroke-width="3"/>`+(Math.abs(w)<2.5?`<circle cx="200" cy="${y+14}" r="7" fill="${CZ}"/>`:'')+txt(20,y+14,'−')+txt(380,y+14,'+')+txt(w>1?121:279,y+14,name)};
+const ubar=(v,y,name)=>{const w=lim(v,-1,1)*150;return rect(42,y,316,28,'#fff',`rx="8" ${PEN}`)+rect(w<0?200+w:200,y+4,Math.abs(w),20,w<0?CN:CP)+`<path d="M200 ${y-5}V${y+33}" stroke="#14213d" stroke-width="3"/>`+(Math.abs(w)<2.5?`<circle cx="200" cy="${y+14}" r="7" fill="${CZ}"/>`:'')+txt(20,y+14,'−')+txt(380,y+14,'+')+txt(w>1?121:279,y+14,name,'sm')};
 const face=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${PEN}/><circle cx="${x-r*.35}" cy="${y-r*.15}" r="2.4"/><circle cx="${x+r*.35}" cy="${y-r*.15}" r="2.4"/><path d="M${x-r*.35} ${y+r*.3}q${r*.35} ${r*.35} ${r*.7} 0" fill="none" stroke="#14213d" stroke-width="2"/>`;
 // ---------- conservation: one ball, two positions, a datum that can move ----------
 const DC=[
@@ -151,14 +156,14 @@ function keepDraw(){
  g+=face(bx,yb,13,'#f7b500')+(bx-X1>26?txt(bx,yb-24,'2','sm'):'');
  // bars. Every bar uses the same scale
  const B=270,k=12.5,bars=(x0,n,x)=>{const h=H(x)-dat,v=[[Tk(x),COL.T,tsp('T',n)],[h,COL.g,tsp('V','g')],[Ve(x),COL.e,tsp('V','e')],[Tk(x)+h+Ve(x),'#5b6880','total']];
-  return `<path d="M${x0} ${B}h178" stroke="#14213d" stroke-width="2"/>`+v.map(([q,c,l],i)=>rect(x0+6+i*44,q>0?B-q*k:B,34,Math.abs(q)*k,c)+txt(x0+23+i*44,q<-.05?B-11:B+12,l,i>2?'sm':'')).join('')};
- g+=txt(98,196,'at 1','sm')+txt(302,196,'at 2','sm')+bars(9,'1',X1)+bars(213,'2',bx);
+  return `<path d="M${x0} ${B}h186" stroke="#14213d" stroke-width="2"/>`+v.map(([q,c,l],i)=>rect(x0+5+i*47,q>0?B-q*k:B,34,Math.abs(q)*k,c)+txt(x0+22+i*47,q<-.05?B-27:B+12,l,i>2?'sm':'')+txt(x0+22+i*47,q<-.05?B-10:B+32,['kinetic','gravity','elastic',''][i],'xs')).join('')};
+ g+=txt(98,196,'at 1','sm')+txt(302,196,'at 2','sm')+bars(6,'1',X1)+bars(208,'2',bx);
  const yt=B-(5-dat)*k;g+=`<path d="M150 ${yt}H388" stroke="#14213d" stroke-width="1.5" stroke-dasharray="4 4"/>`;
  show(g)}
 function keepText(){$('#say').innerHTML=bx-X1<4?'The ball is still at 1, at rest.':Tk(bx)<.12?'<b>The ball stops here for a moment.</b> The spring holds the energy.':H(bx)<.75?'<b>Lowest point.</b> The ball is fastest here.':Ve(bx)>.1?'The spring is filling up. The ball slows down.':'Height is changing into speed, or speed into height.'}
 function keepTab(){
  VH=352;label='A ball on a track with a spring, and energy bars at positions 1 and 2';moved={};
- $('#panel').innerHTML=`<p class="lead"><b>Drag the ball. Then drag the green datum.</b> The track is smooth.</p><div class="eq m">${[['T','<i>T</i><sub>1</sub>'],['','+ <i>V</i><sub>1</sub> ='],['T','<i>T</i><sub>2</sub>'],['','+ <i>V</i><sub>2</sub>']].map(([c,t])=>c?`<span style="color:${COL.T}">${t}</span>`:t).join(' ')}</div><p class="say" id="say"></p>${FB}<ul class="key"><li><span style="background:${COL.T}"></span>Kinetic, ${m('<i>T</i>')}</li><li><span style="background:${COL.g}"></span>Height, ${m('<i>V</i><sub>g</sub>')}</li><li><span style="background:${COL.e}"></span>Spring, ${m('<i>V</i><sub>e</sub>')}</li></ul>${FIND}`;
+ $('#panel').innerHTML=`<p class="lead"><b>Drag the ball. Then drag the green datum.</b> The track is smooth.</p><div class="eq m"><b class="nm">Conservation of Energy</b>${[['T','<i>T</i><sub>1</sub>'],['','+ <i>V</i><sub>1</sub> ='],['T','<i>T</i><sub>2</sub>'],['','+ <i>V</i><sub>2</sub>']].map(([c,t])=>c?`<span style="color:${COL.T}">${t}</span>`:t).join(' ')}<span class="wd">Kinetic energy at 1 + potential energy at 1 = kinetic energy at 2 + potential energy at 2</span></div><p class="say" id="say"></p>${FB}${FIND}${sym([[sb('T'),'Kinetic energy, from speed',COL.T],[sb('V','g'),'Gravitational potential energy, from height',COL.g],[sb('V','e'),'Elastic potential energy, from the spring',COL.e],[sb('V'),'Total potential energy, <i>V</i><sub>g</sub> + <i>V</i><sub>e</sub>'],['datum','The line where height is zero']])}`;
  down=(x,y)=>{const b=Math.hypot(x-bx,y-Yh(H(bx))+15);if(b<34)grab='b';else if(Math.abs(y-Yh(dat))<24&&y<196)grab='d';else if(b<60)grab='b';else return false};
  move=(x,y)=>{if(grab==='b'){bx=lim(x,X1,XE);moved.b=1}else{dat=lim((G0-y)/UU,0,5);if(dat<.12)dat=0;moved.d=1}keepText()};
  up=()=>{if(grab==='d'){hit(DC,'free')}if(H(bx)-dat<-.3)hit(DC,'neg');if(grab==='b'){if(Tk(bx)<.15&&Ve(bx)>1)hit(DC,'full');if(H(bx)<.68)hit(DC,'fast');if(bx>282)hit(DC,'same')}grab=''};
@@ -189,18 +194,18 @@ let i=0,s=0,run=0,clock=0,guess='',seen={};
 const NU={g:['U','w'],F:['U','F'],f:['U','f'],e:['U','s']};
 const state=(a,s)=>{const w=a.w(s),V={g:(a.V.g||0)-(w.g||0),e:(a.V.e||0)-(w.e||0)};let T=a.T1;for(const k in w)T+=w[k];return{w,V,T:Math.max(0,T)}};
 function whichDraw(){
- const a=M[i],z=state(a,s),on=run||seen[i];let g=rect(0,0,400,336,'#fff')+a.d(s,clock);
- const B=306,k=16,col=(x,w,parts)=>{let y=B,o='';parts.forEach(([v,c,l])=>{if(v<.02)return;y-=v*k;o+=rect(x,y,w,v*k,c)+(v*k>18?`<text x="${x+w/2}" y="${y+v*k/2}" class="sm wh" text-anchor="middle" dominant-baseline="central">${l}</text>`:'')});return[o,y]};
- g+=rect(4,180,193,152,'#f4f8fe','rx="8" stroke="#a9bbd6" stroke-width="2"')+rect(203,180,193,152,'#f4f8fe','rx="8" stroke="#a9bbd6" stroke-width="2"')+txt(100,195,'Work and energy','sm')+txt(300,195,'Conservation','sm');
+ const a=M[i],z=state(a,s),on=run||seen[i];let g=rect(0,0,400,372,'#fff')+a.d(s,clock);
+ const B=324,k=16,col=(x,w,parts)=>{let y=B,o='';parts.forEach(([v,c,l])=>{if(v<.02)return;y-=v*k;o+=rect(x,y,w,v*k,c)+(v*k>18?`<text x="${x+w/2}" y="${y+v*k/2}" class="sm wh" text-anchor="middle" dominant-baseline="central">${l}</text>`:'')});return[o,y]};
+ g+=rect(4,180,193,188,'#f4f8fe','rx="8" stroke="#a9bbd6" stroke-width="2"')+rect(203,180,193,188,'#f4f8fe','rx="8" stroke="#a9bbd6" stroke-width="2"')+txt(100,194,'Principle of Work and Energy','xs')+txt(300,194,'Conservation of Energy','xs')+[[46,tsp('T','1')],[69,'+'],[96,tsp('U','1→2')],[126,'='],[151,tsp('T','2')],[225,tsp('T','1')],[246,'+'],[268,tsp('V','1')],[297,'='],[325,tsp('T','2')],[346,'+'],[368,tsp('V','2')]].map(([x,t])=>txt(x,215,t)).join('');
  if(on){
   // left: T1, then the work of each force, then T2
   const ks=Object.keys(z.w),n=ks.length+2,st=183/n,w=Math.min(44,st-8);let lv=a.T1;const cx=j=>9+st*j+(st-w)/2;
-  g+=`<path d="M12 ${B}H190" stroke="#14213d" stroke-width="2"/>`+rect(cx(0),B-lv*k,w,lv*k,COL.T)+txt(cx(0)+w/2,B+13,tsp('T','1'));
-  ks.forEach((q,j)=>{const m0=lv+z.w[q];g+=`<path d="M${cx(j)+w} ${B-lv*k}H${cx(j+1)+w}" stroke="#14213d" stroke-dasharray="3 3"/>`+rect(cx(j+1),B-Math.max(lv,m0)*k,w,Math.abs(z.w[q])*k,COL[q])+(Math.abs(z.w[q])*k>13?`<text x="${cx(j+1)+w/2}" y="${B-(lv+m0)/2*k}" class="wh" text-anchor="middle" dominant-baseline="central">${z.w[q]>0?'+':'−'}</text>`:'')+txt(cx(j+1)+w/2,B+13,tsp(...NU[q]));lv=m0});
-  g+=`<path d="M${cx(n-2)+w} ${B-lv*k}H${cx(n-1)+w}" stroke="#14213d" stroke-dasharray="3 3"/>`+rect(cx(n-1),B-z.T*k,w,z.T*k,COL.T)+txt(cx(n-1)+w/2,B+13,tsp('T','2'));
+  g+=`<path d="M12 ${B}H190" stroke="#14213d" stroke-width="2"/>`+rect(cx(0),B-lv*k,w,lv*k,COL.T)+txt(cx(0)+w/2,B+12,tsp('T','1'))+txt(cx(0)+w/2,B+32,'kinetic','xs');
+  ks.forEach((q,j)=>{const m0=lv+z.w[q];g+=`<path d="M${cx(j)+w} ${B-lv*k}H${cx(j+1)+w}" stroke="#14213d" stroke-dasharray="3 3"/>`+rect(cx(j+1),B-Math.max(lv,m0)*k,w,Math.abs(z.w[q])*k,COL[q])+(Math.abs(z.w[q])*k>13?`<text x="${cx(j+1)+w/2}" y="${B-(lv+m0)/2*k}" class="wh" text-anchor="middle" dominant-baseline="central">${z.w[q]>0?'+':'−'}</text>`:'')+txt(cx(j+1)+w/2,B+12,tsp(...NU[q]))+txt(cx(j+1)+w/2,B+32,{g:'weight',F:'pull',f:'friction',e:'spring'}[q],'xs');lv=m0});
+  g+=`<path d="M${cx(n-2)+w} ${B-lv*k}H${cx(n-1)+w}" stroke="#14213d" stroke-dasharray="3 3"/>`+rect(cx(n-1),B-z.T*k,w,z.T*k,COL.T)+txt(cx(n-1)+w/2,B+12,tsp('T','2'))+txt(cx(n-1)+w/2,B+32,'kinetic','xs');
   // right: everything at 1, everything at 2. A gap means that conservation fails
   const V0={g:a.V.g||0,e:a.V.e||0},[o1,y1]=col(222,58,[[a.T1,COL.T,tsp('T','1')],[V0.g,COL.g,tsp('V','g')],[V0.e,COL.e,tsp('V','e')]]),[o2,y2]=col(318,58,[[z.T,COL.T,tsp('T','2')],[z.V.g,COL.g,tsp('V','g')],[z.V.e,COL.e,tsp('V','e')]]);
-  g+=`<path d="M212 ${B}H388" stroke="#14213d" stroke-width="2"/>`+o1+o2+[[251,'1'],[347,'2']].map(([x,n])=>txt(x-20,B+13,tsp('T',n))+txt(x,B+13,'+')+txt(x+20,B+13,tsp('V',n))).join('');
+  g+=`<path d="M212 ${B}H388" stroke="#14213d" stroke-width="2"/>`+o1+o2+[[251,'1'],[347,'2']].map(([x,n])=>txt(x-20,B+12,tsp('T',n))+txt(x,B+12,'+')+txt(x+20,B+12,tsp('V',n))+txt(x,B+32,'energy at '+n,'xs')).join('');
   g+=`<path d="M222 ${y1}H380" stroke="#14213d" stroke-width="2" stroke-dasharray="5 4"/>`;
   if(Math.abs(y1-y2)>3)g+=rect(318,Math.min(y1,y2),58,Math.abs(y1-y2),y2>y1?'#fff':'none',`stroke="#c81e1e" stroke-width="3" stroke-dasharray="5 4"`)+txt(299,(y1+y2)/2,'≠');
   else if(!run)g+=txt(299,y1+18,'=')}
@@ -217,15 +222,15 @@ function whichPanel(){
  if(done){$('#sl').oninput=e=>s=e.target.value/100;$('#nx').onclick=()=>{let j=i;do j=(j+1)%7;while(cnt()<7&&seen[j]);go(j)}}}
 function go(j){i=j;s=seen[j]?1:0;run=0;guess='';label='Motion: '+M[i].n+', solved by two methods';whichPanel();if(innerWidth<860)scrollTo(0,0)}
 function whichTab(){
- VH=336;
+ VH=372;
  const S=t=>`<span class="m">${t}</span>`;
- $('#panel').innerHTML=`<div class="dots d7" id="dots"></div><div id="ask"></div><h2>The difference</h2><table class="cmp"><thead><tr><th></th><th>Work and energy</th><th>Conservation</th></tr></thead><tbody>
+ $('#panel').innerHTML=`<div class="dots d7" id="dots"></div><div id="ask"></div><h2>The difference</h2><table class="cmp"><thead><tr><th></th><th>Principle of work and energy</th><th>Conservation of energy</th></tr></thead><tbody>
  <tr><th>Equation</th><td>${S('<i>T</i><sub>1</sub> + <i>U</i><sub>1→2</sub> = <i>T</i><sub>2</sub>')}</td><td>${S('<i>T</i><sub>1</sub> + <i>V</i><sub>1</sub> = <i>T</i><sub>2</sub> + <i>V</i><sub>2</sub>')}</td></tr>
  <tr><th>You look at</th><td>The work done <b>between</b> 1 and 2</td><td>The energy <b>at</b> 1 and <b>at</b> 2</td></tr>
- <tr><th>Weight</th><td>${S('<i>U</i><sub>w</sub>')}</td><td>${S('<i>V</i><sub>g</sub>')}. Set a datum.</td></tr>
- <tr><th>Spring</th><td>${S('<i>U</i><sub>s</sub>')}</td><td>${S('<i>V</i><sub>e</sub>')}</td></tr>
- <tr><th>Friction or a push</th><td>Add ${S('<i>U</i><sub>f</sub>')} or ${S('<i>U</i><sub>F</sub>')}</td><td>Cannot use it</td></tr>
- <tr><th>When</th><td>Always</td><td>Only when weight and spring do all the work</td></tr></tbody></table><p><b>Same story, two views.</b> The blue ${S('<i>U</i><sub>w</sub>')} on the left is the drop in blue ${S('<i>V</i><sub>g</sub>')} on the right. Count the weight once, never in both.</p>`;
+ <tr><th>Weight</th><td>${S('<i>U</i><sub>w</sub>')}, work of the weight</td><td>${S('<i>V</i><sub>g</sub>')}, gravitational potential energy. Set a datum.</td></tr>
+ <tr><th>Spring</th><td>${S('<i>U</i><sub>s</sub>')}, work of the spring</td><td>${S('<i>V</i><sub>e</sub>')}, elastic potential energy</td></tr>
+ <tr><th>Friction or a push</th><td>Add ${S('<i>U</i><sub>f</sub>')}, work of friction, or ${S('<i>U</i><sub>F</sub>')}, work of the push</td><td>Cannot use it</td></tr>
+ <tr><th>When</th><td>Always</td><td>Only when weight and spring do all the work</td></tr></tbody></table><p><b>Same story, two views.</b> The blue ${S('<i>U</i><sub>w</sub>')} on the left is the drop in blue ${S('<i>V</i><sub>g</sub>')} on the right. Count the weight once, never in both.</p>${sym([[sb('T','1')+', '+sb('T','2'),'Kinetic energy at 1 and at 2',COL.T],[sb('V','1')+', '+sb('V','2'),'Potential energy at 1 and at 2'],['<i>U</i><sub>1→2</sub>','Work done from 1 to 2']])}`;
  down=()=>false;
  tick=dt=>{if(run){clock+=dt;run+=dt;s=Math.min(1,run/3);if(run>3.2){run=0;seen[i]=1;whichPanel()}}whichDraw()};go(i)}
 const TABS={keep:keepTab,which:whichTab};
